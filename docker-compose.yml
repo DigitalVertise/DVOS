@@ -1,0 +1,33 @@
+version: "3.9"
+services:
+  # PAPERCLIP: The Supervisor Layer (Memory & Policy)
+  paperclip:
+    image: paperclip/management-layer:latest
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./data/paperclip_memory:/app/memory
+      - ./logs:/app/logs
+    environment:
+      - ROLE=TOP_MANAGEMENT
+      - MONITOR_AGENTS=true
+
+  # OPENCLAW: The Execution Layer
+  openclaw:
+    build: ./agents/openclaw-core
+    ports:
+      - "8080:8080"
+    depends_on:
+      - paperclip
+    volumes:
+      - .:/app
+
+  # API: The Connectivity Layer
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file: .env
+
+volumes:
+  paperclip_memory:
